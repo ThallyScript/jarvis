@@ -19,11 +19,13 @@ public class ChessActivity extends Activity {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     tts = new android.speech.tts.TextToSpeech(this, st -> { if (st == 0) tts.setLanguage(new Locale("pt", "BR")); });
-    LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setPadding(0,60,0,0);
-    status = new TextView(this); status.setTextSize(18); l.addView(status);
+    LinearLayout l = Ui.column(this);
+    status = Ui.label(l, "Carregando Stockfish...", 20, Ui.ACCENT);
     board = new Board(this); l.addView(board);
-    button(l, "Voltar lance", () -> run(() -> { for (int k = 0; k < 2 && !moves.isEmpty(); k++) moves.remove(moves.size()-1); refresh(); suggest(); }));
-    button(l, "Nível do bot +", () -> { level = (level + 5) % 25; status.setText("Nível " + level); });
+    Ui.button(l, "↶ Voltar lance", false, () -> run(() -> { for (int k = 0; k < 2 && !moves.isEmpty(); k++) moves.remove(moves.size()-1); refresh(); suggest(); }));
+    Button[] lv = new Button[1];
+    lv[0] = Ui.button(l, "Nível do bot: 20", false, () -> { level = (level + 5) % 25; lv[0].setText("Nível do bot: " + level); });
+    Ui.button(l, "Nova partida", true, () -> run(() -> { moves.clear(); refresh(); suggest(); }));
     setContentView(l);
     ex.execute(() -> {
       try {
@@ -33,9 +35,6 @@ public class ChessActivity extends Activity {
         refresh(); suggest(); done();
       } catch (Exception e) { show("Stockfish falhou: " + e.getMessage()); }
     });
-  }
-  void button(LinearLayout l, String t, Runnable r) {
-    Button x = new Button(this); x.setText(t); x.setOnClickListener(v -> r.run()); l.addView(x);
   }
   interface Job { void go() throws Exception; }
   void run(Job j) {

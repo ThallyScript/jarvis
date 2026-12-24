@@ -13,32 +13,39 @@ public class MainActivity extends Activity {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     p = getSharedPreferences("j", 0);
-    LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setPadding(40,80,40,40);
-    key = field(l, "Chave da API Anthropic", "key");
-    key.setInputType(129);
-    ask = field(l, "O que você quer saber sobre o jogo?", "ask");
-    button(l, "Falar pergunta", () -> {
+    LinearLayout l = Ui.column(this);
+    Ui.label(l, "J.A.R.V.I.S", 34, Ui.ACCENT);
+    Ui.label(l, "Seu assistente de jogos", 15, Ui.MUTED);
+    Ui.label(l, "Chave gratuita do Gemini", 14, Ui.TEXT);
+    key = Ui.field(l, "Cole a chave aqui");
+    key.setInputType(129); key.setText(p.getString("gemini", ""));
+    Ui.button(l, "Criar chave grátis", false, () ->
+      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"))));
+    Ui.label(l, "Pergunta sobre o jogo", 14, Ui.TEXT);
+    ask = Ui.field(l, "Ex.: como passo desta fase?");
+    ask.setText(p.getString("ask", ""));
+    Ui.button(l, "🎤 Falar pergunta", false, () -> {
       try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, "free_form")
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR"), 1); }
-      catch (Exception e) { Toast.makeText(this, "Sem reconhecimento de voz", 1).show(); }
+      catch (Exception e) { Toast.makeText(this, "Sem reconhecimento de voz", Toast.LENGTH_LONG).show(); }
     });
-    button(l, "Ligar Jarvis (outros jogos)", () -> {
-      save();
-      if (!Settings.canDrawOverlays(this))
-        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
-      else startActivityForResult(getSystemService(MediaProjectionManager.class).createScreenCaptureIntent(), 2);
-    });
-    button(l, "Xadrez: treinar com Stockfish", () -> startActivity(new Intent(this, ChessActivity.class)));
-    setContentView(l);
+    Ui.button(l, "Ligar Jarvis", true, this::start);
+    Ui.button(l, "♞ Treinar xadrez (sem chave)", false, () -> startActivity(new Intent(this, ChessActivity.class)));
+    ScrollView s = new ScrollView(this); s.setBackgroundColor(Ui.BG); s.addView(l);
+    setContentView(s);
   }
-  EditText field(LinearLayout l, String hint, String k) {
-    EditText e = new EditText(this); e.setHint(hint); e.setText(p.getString(k, "")); l.addView(e); return e;
+  void start() {
+    save();
+    if (key.getText().toString().trim().isEmpty())
+      Toast.makeText(this, "Cole a chave do Gemini primeiro", Toast.LENGTH_LONG).show();
+    else if (!Settings.canDrawOverlays(this))
+      startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+    else startActivityForResult(getSystemService(MediaProjectionManager.class).createScreenCaptureIntent(), 2);
   }
-  void button(LinearLayout l, String t, Runnable r) {
-    Button x = new Button(this); x.setText(t); x.setOnClickListener(v -> r.run()); l.addView(x);
+  void save() {
+    p.edit().putString("gemini", key.getText().toString().trim()).putString("ask", ask.getText().toString()).apply();
   }
-  void save() { p.edit().putString("key", key.getText().toString().trim()).putString("ask", ask.getText().toString()).apply(); }
   protected void onPause() { super.onPause(); save(); }
   protected void onActivityResult(int req, int res, Intent d) {
     if (res != RESULT_OK || d == null) return;
