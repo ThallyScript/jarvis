@@ -23,7 +23,7 @@ public class ChessActivity extends Activity {
     status = new TextView(this); status.setTextSize(18); l.addView(status);
     board = new Board(this); l.addView(board);
     button(l, "Voltar lance", () -> run(() -> { for (int k = 0; k < 2 && !moves.isEmpty(); k++) moves.remove(moves.size()-1); refresh(); suggest(); }));
-    button(l, "Nível do bot +", () -> { level = (level + 5) % 25; // 0..20 status.setText("Nível " + level); });
+    button(l, "Nível do bot +", () -> { level = (level + 5) % 25; status.setText("Nível " + level); });
     setContentView(l);
     ex.execute(() -> {
       try {
