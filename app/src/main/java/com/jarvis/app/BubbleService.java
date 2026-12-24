@@ -13,6 +13,7 @@ import android.widget.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import android.util.Base64;
 import org.json.*;
 
 public class BubbleService extends Service {
